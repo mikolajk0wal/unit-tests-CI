@@ -47,7 +47,6 @@ class Customer {
         }
     }
 
-    UUID id() { return id; }
     String email() { return email; }
     CustomerLevel level() { return level; }
     int completedOrders() { return completedOrders; }

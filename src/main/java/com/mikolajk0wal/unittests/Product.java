@@ -30,10 +30,6 @@ class Product {
         return id;
     }
 
-    String name() {
-        return name;
-    }
-
     Money price() {
         return price;
     }

@@ -32,7 +32,7 @@ class OrderAssert {
                 .anyMatch(line -> line.productId().equals(product.id()) && line.quantity() == expectedQuantity);
 
         org.assertj.core.api.Assertions.assertThat(exists)
-                .as("Order contains product: %s with quantity: %d", product.name(), expectedQuantity).isTrue();
+                .as("Order contains product: %s with quantity: %d", product.id(), expectedQuantity).isTrue();
 
         return this;
     }

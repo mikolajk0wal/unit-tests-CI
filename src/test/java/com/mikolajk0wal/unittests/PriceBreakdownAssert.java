@@ -32,7 +32,7 @@ class PriceBreakdownAssert {
         Money expectedPrice = new Money(amount, currency);
 
         org.assertj.core.api.Assertions.assertThat(actual.pricingLines())
-                .as("Pricing line for product: %s", product.name()).containsEntry(product.id(), expectedPrice);
+                .as("Pricing line for product: %s", product.id()).containsEntry(product.id(), expectedPrice);
 
         return this;
     }
