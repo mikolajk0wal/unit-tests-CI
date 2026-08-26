@@ -1,0 +1,28 @@
+name: Backend mutation tests
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  mutation-tests:
+    name: Run mutation tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses:  actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup JDK
+        uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c #v6.0.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run mutation tests with quality gate
+        run: mvn --batch-mode test-compile org.pitest:pitest-maven:1.16.1:mutationCoverage -DmutationThreshold=85
+      - name: Store results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
+        with:
+          name: Mutation testing report
+          path: target/pit-reports
