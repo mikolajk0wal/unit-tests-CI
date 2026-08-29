@@ -1,4 +1,4 @@
-FROM eclipse-temurin:24 AS builder
+FROM eclipse-temurin:21 AS builder
 
 WORKDIR /builder
 
@@ -8,7 +8,7 @@ COPY ${JAR_FILE} application.jar
 
 RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
-FROM eclipse-temurin:24
+FROM eclipse-temurin:21
 
 WORKDIR /app
 
@@ -20,10 +20,7 @@ COPY --from=builder /builder/extracted/spring-boot-loader/ ./
 COPY --from=builder /builder/extracted/snapshot-dependencies/ ./
 COPY --from=builder /builder/extracted/application/ ./
 
-# Execute the AOT cache training run
-RUN java -XX:AOTCacheOutput=app.aot -Dspring.context.exit=onRefresh -jar application.jar
+USER nonroot:nonroot
 
-# Start the application jar with AOT cache enabled - this is not the uber jar used by the builder
-# This jar only contains application code and references to the extracted jar files
-# This layout is efficient to start up and AOT cache friendly
-ENTRYPOINT ["java", "-XX:AOTCache=app.aot", "-jar", "application.jar"]
+RUN java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh -jar application.jar
+ENTRYPOINT ["java", "-XX:SharedArchiveFile=app.jsa", "-jar", "application.jar"]
