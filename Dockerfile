@@ -22,5 +22,4 @@ COPY --from=builder /builder/extracted/application/ ./
 
 USER nonroot:nonroot
 
-RUN java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh -jar application.jar
-ENTRYPOINT ["java", "-XX:SharedArchiveFile=app.jsa", "-jar", "application.jar"]
+ENTRYPOINT ["java", "-jar", "application.jar"]
