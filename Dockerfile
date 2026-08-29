@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21 AS builder
+FROM eclipse-temurin:24 AS builder
 
 WORKDIR /builder
 
@@ -8,7 +8,7 @@ COPY ${JAR_FILE} application.jar
 
 RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
-FROM eclipse-temurin:21
+FROM eclipse-temurin:24
 
 WORKDIR /app
 
