@@ -1,0 +1,41 @@
+name: Build and push
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-push:
+    name: Build and push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup JDK
+        uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c #v6.0.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run tests app
+        run: mvn --batch-mode verify
+      - name: Login to Docker Hub
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f #4.6.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@96fe6ef7f33517b61c61be40b68a1882f3264fb8 #4.2.0
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e #4.3.0
+      - name: Build and push
+        uses: docker/build-push-action@v53b7df96c91f9c12dcc8a07bcb9ccacbed38856a #7.3.0
+        with:
+          platforms: linux/amd64,linux/arm64
+          context: .
+          push: true
+          tags: |
+           ${{ vars.DOCKERHUB_USERNAME }}/unit-tests:${{ github.sha }}
+           ${{ vars.DOCKERHUB_USERNAME }}/unit-tests:latest
